@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Parabola — A Mathematical Proof</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f5f0e8;
+    --accent: #c0392b;
+    --grid: #d4cfc4;
+    --blue: #2c5f8a;
+    --gold: #b8860b;
+    --light-blue: #e8f0f8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* Grid paper background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.35;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 2rem;
+  }
+
+  .hero-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: fadeUp 1.2s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h1 span {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    opacity: 0.7;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    margin-top: 1rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bob 2s ease-in-out infinite;
+    opacity: 0.5;
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* Sections */
+  section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    opacity: 0.8;
+  }
+
+  section h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 300;
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+
+  section h2 em {
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  section p {
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    max-width: 680px;
+  }
+
+  /* Dividers */
+  .divider {
+    max-width: 900px;
+    margin: 0 auto;
+    border: none;
+    border-top: 1px solid var(--grid);
+    position: relative;
+  }
+
+  .divider::after {
+    content: '◇';
+    position: absolute;
+    top: -0.6em;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--paper);
+    padding: 0 1rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  /* Definition card */
+  .def-card {
+    background: white;
+    border: 1px solid var(--grid);
+    border-left: 4px solid var(--accent);
+    padding: 2rem 2.5rem;
+    margin: 2rem 0;
+    position: relative;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.04);
+  }
+
+  .def-card .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .def-card p {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Math blocks */
+  .math-block {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2rem 2.5rem;
+    margin: 2rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    line-height: 2;
+    border-radius: 2px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .math-block::before {
+    content: 'PROOF';
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    opacity: 0.3;
+  }
+
+  .math-block .step {
+    display: block;
+    padding: 0.25rem 0;
+    opacity: 0;
+    animation: revealStep 0.5s ease forwards;
+  }
+
+  .math-block .step.visible {
+    opacity: 1;
+  }
+
+  .math-block .comment {
+    color: #7a9bb5;
+    font-size: 0.85rem;
+  }
+
+  .math-block .highlight {
+    color: #f39c12;
+  }
+
+  .math-block .result {
+    color: #2ecc71;
+    font-weight: 400;
+  }
+
+  /* Interactive canvas section */
+  .canvas-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .interactive-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 2rem;
+    align-items: start;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 768px) {
+    .interactive-wrapper {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .graph-container {
+    background: white;
+    border: 1px solid var(--grid);
+    aspect-ratio: 1;
+    position: relative;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.04);
+  }
+
+  .graph-container canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .controls {
+    background: white;
+    border: 1px solid var(--grid);
+    padding: 2rem;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.04);
+  }
+
+  .controls h3 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 1.5rem;
+  }
+
+  .control-group {
+    margin-bottom: 1.5rem;
+  }
+
+  .control-group label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .control-group label .val {
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--grid);
+    outline: none;
+    border-radius: 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .equation-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1rem 1.25rem;
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  .toggle-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  .toggle-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--grid);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Proof steps section */
+  .proof-steps {
+    counter-reset: step;
+  }
+
+  .proof-step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+
+  .proof-step.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .step-num {
+    width: 50px;
+    height: 50px;
+    border: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+
+  .step-content h3 {
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 0.75rem;
+  }
+
+  .step-content p {
+    font-size: 1.1rem;
+  }
+
+  .step-content .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    background: rgba(192, 57, 43, 0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1.25rem;
+    margin: 1rem 0;
+    display: inline-block;
+  }
+
+  /* Properties table */
+  .properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .prop-card {
+    background: white;
+    border: 1px solid var(--grid);
+    padding: 1.75rem;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .prop-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.06);
+  }
+
+  .prop-card .icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prop-card h4 {
+    font-size: 1.15rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .prop-card p {
+    font-size: 0.95rem;
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+
+  .prop-card .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.4;
+  }
+
+  /* Scroll animations */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 0.7s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* QED box */
+  .qed {
+    text-align: right;
+    font-size: 1.5rem;
+    margin-top: 1rem;
+    color: var(--accent);
+  }
+
+  /* Application images placeholder */
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  @media (max-width: 600px) {
+    .app-grid { grid-template-columns: 1fr; }
+  }
+
+  .app-card {
+    background: white;
+    border: 1px solid var(--grid);
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .app-card:hover { transform: translateY(-3px); }
+
+  .app-card .visual {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+
+  .app-card .info {
+    padding: 1.25rem;
+    border-top: 1px solid var(--grid);
+  }
+
+  .app-card h4 {
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+
+  .app-card p {
+    font-size: 0.85rem;
+    opacity: 0.65;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-content">
+    <h1>The <span>Parabola</span></h1>
+    <p class="subtitle">A Mathematical Proof & Exploration</p>
+  </div>
+  <div class="scroll-hint">scroll to explore ↓</div>
+</div>
+
+<hr class="divider">
+
+<!-- DEFINITION -->
+<section class="fade-in">
+  <div class="section-label">01 — Definition</div>
+  <h2>What is a <em>Parabola</em>?</h2>
+  <p>A parabola is a symmetrical, open plane curve formed by the intersection of a cone with a plane parallel to its side. It is the locus of all points equidistant from a fixed point (the <strong>focus</strong>) and a fixed line (the <strong>directrix</strong>).</p>
+
+  <div class="def-card">
+    <div class="label">Formal Definition</div>
+    <p>Given a fixed point <em>F</em> (focus) and a fixed line <em>d</em> (directrix), a parabola is the set of all points <em>P</em> such that the distance from <em>P</em> to <em>F</em> equals the distance from <em>P</em> to <em>d</em>.</p>
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent); margin-top: 0.5rem; margin-bottom: 0;">|PF| = |Pd|</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PROOF: DERIVING THE EQUATION -->
+<section class="fade-in">
+  <div class="section-label">02 — The Proof</div>
+  <h2>Deriving the <em>Standard Equation</em></h2>
+  <p>We prove that the locus definition of a parabola yields the familiar equation y = x²/4p. We place the focus at F(0, p) and the directrix at y = −p.</p>
+
+  <div class="proof-steps">
+    <div class="proof-step fade-in">
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <h3>Set up coordinates</h3>
+        <p>Let the vertex be at the origin. Place the focus at F(0, p) where p > 0, and the directrix as the horizontal line y = −p.</p>
+        <div class="formula">F = (0, p), &nbsp; directrix: y = −p</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <h3>Take an arbitrary point</h3>
+        <p>Let P(x, y) be any point on the parabola. By definition, the distance from P to the focus equals the distance from P to the directrix.</p>
+        <div class="formula">|PF| = |Pd|</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <h3>Express the distances</h3>
+        <p>The distance from P(x, y) to F(0, p) is √(x² + (y − p)²). The distance from P to the directrix y = −p is simply |y + p| = y + p (since the point is above the directrix).</p>
+        <div class="formula">√(x² + (y − p)²) = y + p</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <h3>Square both sides</h3>
+        <p>Squaring eliminates the square root and gives us an algebraic equation we can simplify.</p>
+        <div class="formula">x² + (y − p)² = (y + p)²</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <h3>Expand both sides</h3>
+        <p>Expand the squared binomials on each side of the equation.</p>
+        <div class="formula">x² + y² − 2py + p² = y² + 2py + p²</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">06</div>
+      <div class="step-content">
+        <h3>Simplify</h3>
+        <p>Cancel y² and p² from both sides. We are left with a clean relationship between x and y.</p>
+        <div class="formula">x² − 2py = 2py</div>
+        <div class="formula" style="margin-top: 0.5rem;">x² = 4py</div>
+      </div>
+    </div>
+
+    <div class="proof-step fade-in">
+      <div class="step-num">07</div>
+      <div class="step-content">
+        <h3>The standard form</h3>
+        <p>Solving for y, we obtain the standard equation of a parabola with vertex at the origin, opening upward.</p>
+        <div class="formula" style="font-size: 1.1rem; color: var(--accent);">y = x² / 4p &nbsp; ∎</div>
+        <p style="margin-top: 1rem;">This proves that the set of all points equidistant from F(0, p) and y = −p forms the curve y = x²/4p. Conversely, every point on this curve satisfies the equidistance condition.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FORMAL PROOF BLOCK -->
+<section class="fade-in">
+  <div class="section-label">03 — Compact Proof</div>
+  <h2>The proof, <em>condensed</em></h2>
+
+  <div class="math-block" id="proofBlock">
+    <span class="step visible"><span class="comment">// Given: Focus F(0,p), Directrix y = -p</span></span>
+    <span class="step visible"><span class="comment">// Let P(x,y) lie on the parabola</span></span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible"><span class="comment">// By definition of parabola:</span></span>
+    <span class="step visible">  dist(P, F) = dist(P, directrix)</span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible">  √(x² + (y-p)²) = |y + p|</span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible"><span class="comment">// Square both sides:</span></span>
+    <span class="step visible">  x² + (y-p)² = (y+p)²</span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible"><span class="comment">// Expand:</span></span>
+    <span class="step visible">  x² + y² - 2py + p² = y² + 2py + p²</span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible"><span class="comment">// Cancel y² and p²:</span></span>
+    <span class="step visible">  x² - 2py = 2py</span>
+    <span class="step visible">&nbsp;</span>
+    <span class="step visible"><span class="comment">// Therefore:</span></span>
+    <span class="step visible">  <span class="result">x² = 4py</span>  <span class="highlight">∎</span></span>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- INTERACTIVE GRAPH -->
+<section class="canvas-section fade-in">
+  <div class="section-label">04 — Interactive</div>
+  <h2 style="max-width: 900px;">Explore the <em>Parabola</em></h2>
+  <p style="max-width: 680px;">Adjust the parameters below to see how the parabola, its focus, and directrix change in real time.</p>
+
+  <div class="interactive-wrapper">
+    <div class="graph-container">
+      <canvas id="graphCanvas"></canvas>
+    </div>
+    <div class="controls">
+      <h3>Parameters</h3>
+
+      <div class="control-group">
+        <label>a (coefficient) <span class="val" id="aVal">1.00</span></label>
+        <input type="range" id="aSlider" min="-3" max="3" step="0.1" value="1">
+      </div>
+
+      <div class="control-group">
+        <label>h (horizontal shift) <span class="val" id="hVal">0.00</span></label>
+        <input type="range" id="hSlider" min="-4" max="4" step="0.1" value="0">
+      </div>
+
+      <div class="control-group">
+        <label>k (vertical shift) <span class="val" id="kVal">0.00</span></label>
+        <input type="range" id="kSlider" min="-4" max="4" step="0.1" value="0">
+      </div>
+
+      <div class="equation-display" id="eqDisplay">y = (x)²</div>
+
+      <div class="toggle-row">
+        <button class="toggle-btn active" id="toggleFocus">Focus</button>
+        <button class="toggle-btn active" id="toggleDirectrix">Directrix</button>
+        <button class="toggle-btn" id="toggleTrace">Trace Point</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- KEY PROPERTIES -->
+<section class="fade-in">
+  <div class="section-label">05 — Properties</div>
+  <h2>Key <em>Properties</em></h2>
+
+  <div class="properties-grid">
+    <div class="prop-card fade-in">
+      <div class="icon">⟨⟩</div>
+      <h4>Axis of Symmetry</h4>
+      <p>Every parabola has a line of symmetry passing through the vertex and focus, dividing it into two mirror-image halves.</p>
+      <span class="mono">x = h</span>
+    </div>
+    <div class="prop-card fade-in">
+      <div class="icon">◉</div>
+      <h4>Focus</h4>
+      <p>A special interior point. All rays parallel to the axis reflect through this single point — the basis of satellite dishes and headlights.</p>
+      <span class="mono">F(h, k + 1/4a)</span>
+    </div>
+    <div class="prop-card fade-in">
+      <div class="icon">─</div>
+      <h4>Directrix</h4>
+      <p>A line perpendicular to the axis of symmetry, located at an equal distance from the vertex as the focus, but on the opposite side.</p>
+      <span class="mono">y = k − 1/4a</span>
+    </div>
+    <div class="prop-card fade-in">
+      <div class="icon">⊥</div>
+      <h4>Vertex</h4>
+      <p>The turning point of the parabola, equidistant between the focus and directrix. It represents the minimum or maximum value.</p>
+      <span class="mono">V(h, k)</span>
+    </div>
+    <div class="prop-card fade-in">
+      <div class="icon">↔</div>
+      <h4>Latus Rectum</h4>
+      <p>A chord through the focus, perpendicular to the axis. Its length |1/a| determines the "width" of the parabola.</p>
+      <span class="mono">length = |1/a|</span>
+    </div>
+    <div class="prop-card fade-in">
+      <div class="icon">∞</div>
+      <h4>Reflective Property</h4>
+      <p>Any ray parallel to the axis of symmetry reflects off the curve and passes through the focus — proven using the tangent line.</p>
+      <span class="mono">θ_incidence = θ_reflection</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- APPLICATIONS -->
+<section class="fade-in">
+  <div class="section-label">06 — Real World</div>
+  <h2>Applications of <em>Parabolas</em></h2>
+  <p>The reflective property of parabolas makes them essential in engineering, physics, and architecture.</p>
+
+  <div class="app-grid">
+    <div class="app-card fade-in">
+      <div class="visual" style="background: linear-gradient(135deg, #2c5f8a22, #2c5f8a11);">📡</div>
+      <div class="info">
+        <h4>Satellite Dishes</h4>
+        <p>Signals reflect off the parabolic surface and converge at the focus where the receiver is placed.</p>
+      </div>
+    </div>
+    <div class="app-card fade-in">
+      <div class="visual" style="background: linear-gradient(135deg, #b8860b22, #b8860b11);">🔦</div>
+      <div class="info">
+        <h4>Headlights & Torches</h4>
+        <p>A bulb at the focus produces parallel rays after reflecting off the parabolic mirror.</p>
+      </div>
+    </div>
+    <div class="app-card fade-in">
+      <div class="visual" style="background: linear-gradient(135deg, #c0392b22, #c0392b11);">🏗️</div>
+      <div class="info">
+        <h4>Bridges & Architecture</h4>
+        <p>Parabolic arches distribute weight efficiently, seen in suspension bridges and modern design.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CONCLUSION -->
+<section class="fade-in" style="text-align: center; padding-bottom: 2rem;">
+  <div class="section-label">Conclusion</div>
+  <h2>From a simple <em>definition</em>,<br>an elegant <em>curve</em> emerges.</h2>
+  <p style="margin: 1.5rem auto; text-align: center;">The equidistance condition — that every point is equally far from the focus and the directrix — is both the definition of the parabola and the key to unlocking its equation, its symmetry, and its remarkable reflective property.</p>
+  <div class="qed" style="text-align: center; font-size: 2rem; margin-top: 2rem;">∎</div>
+</section>
+
+<footer>
+  Mathematics Project — The Parabola
+</footer>
+
+<script>
+// Hero canvas: animated parabola
+(function() {
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, time = 0;
+
+  function resize() {
+    w = canvas.width = canvas.offsetWidth * devicePixelRatio;
+    h = canvas.height = canvas.offsetHeight * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+    ctx.clearRect(0, 0, cw, ch);
+    time += 0.005;
+
+    // Draw multiple parabolas with offset
+    for (let i = 0; i < 5; i++) {
+      const offset = i * 0.3;
+      const alpha = 0.06 + i * 0.02;
+      const scale = 0.0008 + Math.sin(time + offset) * 0.0002;
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(192, 57, 43, ${alpha})`;
+      ctx.lineWidth = 1.5;
+      for (let x = -cw; x <= cw; x += 2) {
+        const px = x;
+        const py = ch * 0.5 - scale * (x - cw / 2) * (x - cw / 2) + Math.sin(time * 2 + offset) * 20;
+        if (x === -cw) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Focus point
+    const focusY = ch * 0.5 - 1 / (4 * 0.0008) * 0.0008 + Math.sin(time * 2) * 20 - 60;
+    ctx.beginPath();
+    ctx.arc(cw / 2, ch * 0.35, 3 + Math.sin(time * 3) * 1, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(192, 57, 43, 0.3)';
+    ctx.fill();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// Interactive graph
+(function() {
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const aSlider = document.getElementById('aSlider');
+  const hSlider = document.getElementById('hSlider');
+  const kSlider = document.getElementById('kSlider');
+  const aVal = document.getElementById('aVal');
+  const hVal = document.getElementById('hVal');
+  const kVal = document.getElementById('kVal');
+  const eqDisplay = document.getElementById('eqDisplay');
+
+  let showFocus = true, showDirectrix = true, showTrace = false;
+  let traceT = 0;
+
+  document.getElementById('toggleFocus').onclick = function() {
+    showFocus = !showFocus;
+    this.classList.toggle('active');
+    draw();
+  };
+  document.getElementById('toggleDirectrix').onclick = function() {
+    showDirectrix = !showDirectrix;
+    this.classList.toggle('active');
+    draw();
+  };
+  document.getElementById('toggleTrace').onclick = function() {
+    showTrace = !showTrace;
+    this.classList.toggle('active');
+    if (showTrace) animateTrace();
+    draw();
+  };
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    draw();
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  function toScreen(x, y) {
+    const cw = canvas.width / devicePixelRatio;
+    const ch = canvas.height / devicePixelRatio;
+    const scale = cw / 12;
+    return [cw / 2 + x * scale, ch / 2 - y * scale];
+  }
+
+  function draw() {
+    const cw = canvas.width / devicePixelRatio;
+    const ch = canvas.height / devicePixelRatio;
+    const dpr = devicePixelRatio;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+
+    const scale = cw / 12;
+
+    // Grid
+    ctx.strokeStyle = '#e8e3d8';
+    ctx.lineWidth = 0.5;
+    for (let i = -6; i <= 6; i++) {
+      const [sx, sy] = toScreen(i, -6);
+      const [ex, ey] = toScreen(i, 6);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+      const [sx2, sy2] = toScreen(-6, i);
+      const [ex2, ey2] = toScreen(6, i);
+      ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(ex2, ey2); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#1a1a2e';
+    ctx.lineWidth = 1.5;
+    const [ox1, oy1] = toScreen(-6, 0);
+    const [ox2, oy2] = toScreen(6, 0);
+    ctx.beginPath(); ctx.moveTo(ox1, oy1); ctx.lineTo(ox2, oy2); ctx.stroke();
+    const [oy3, oy4] = toScreen(0, -6);
+    const [oy5, oy6] = toScreen(0, 6);
+    ctx.beginPath(); ctx.moveTo(oy3, oy4); ctx.lineTo(oy5, oy6); ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#1a1a2e';
+    ctx.font = '11px JetBrains Mono';
+    for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;
+      const [lx, ly] = toScreen(i, 0);
+      ctx.fillText(i, lx - 4, ly + 14);
+      const [lx2, ly2] = toScreen(0, i);
+      ctx.fillText(i, lx2 + 6, ly2 + 4);
+    }
+
+    const a = parseFloat(aSlider.value);
+    const h = parseFloat(hSlider.value);
+    const k = parseFloat(kSlider.value);
+
+    if (Math.abs(a) < 0.05) { return; }
+
+    // Draw parabola
+    ctx.beginPath();
+    ctx.strokeStyle = '#c0392b';
+    ctx.lineWidth = 2.5;
+    let first = true;
+    for (let px = -7; px <= 7; px += 0.05) {
+      const py = a * (px - h) * (px - h) + k;
+      if (py > 7 || py < -7) { first = true; continue; }
+      const [sx, sy] = toScreen(px, py);
+      if (first) { ctx.moveTo(sx, sy); first = false; }
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Focus: F(h, k + 1/(4a))
+    const focusY = k + 1 / (4 * a);
+    if (showFocus && Math.abs(focusY) < 7) {
+      const [fx, fy] = toScreen(h, focusY);
+      ctx.beginPath();
+      ctx.arc(fx, fy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#2c5f8a';
+      ctx.fill();
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#2c5f8a';
+      ctx.fillText('F', fx + 8, fy - 8);
+    }
+
+    // Directrix: y = k - 1/(4a)
+    const dirY = k - 1 / (4 * a);
+    if (showDirectrix && Math.abs(dirY) < 7) {
+      const [dx1, dy1] = toScreen(-6, dirY);
+      const [dx2, dy2] = toScreen(6, dirY);
+      ctx.beginPath();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = '#b8860b';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(dx1, dy1);
+      ctx.lineTo(dx2, dy2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#b8860b';
+      ctx.fillText('directrix', dx2 - 60, dy2 - 6);
+    }
+
+    // Vertex
+    const [vx, vy] = toScreen(h, k);
+    ctx.beginPath();
+    ctx.arc(vx, vy, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#c0392b';
+    ctx.fill();
+
+    // Trace point
+    if (showTrace) {
+      const tx = traceT;
+      const ty = a * (tx - h) * (tx - h) + k;
+      const [tsx, tsy] = toScreen(tx, ty);
+      const [fsx, fsy] = toScreen(h, focusY);
+
+      // Line to focus
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(44, 95, 138, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.moveTo(tsx, tsy);
+      ctx.lineTo(fsx, fsy);
+      ctx.stroke();
+
+      // Line to directrix
+      const [dsx, dsy] = toScreen(tx, dirY);
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(184, 134, 11, 0.4)';
+      ctx.moveTo(tsx, tsy);
+      ctx.lineTo(dsx, dsy);
+      ctx.stroke();
+
+      // Trace point
+      ctx.beginPath();
+      ctx.arc(tsx, tsy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#1a1a2e';
+      ctx.fill();
+    }
+  }
+
+  function animateTrace() {
+    if (!showTrace) return;
+    traceT = -4 + (Math.sin(Date.now() * 0.001) + 1) * 4;
+    draw();
+    requestAnimationFrame(animateTrace);
+  }
+
+  function updateEq() {
+    const a = parseFloat(aSlider.value);
+    const h = parseFloat(hSlider.value);
+    const k = parseFloat(kSlider.value);
+    aVal.textContent = a.toFixed(2);
+    hVal.textContent = h.toFixed(2);
+    kVal.textContent = k.toFixed(2);
+
+    let eq = 'y = ';
+    if (a !== 1) eq += a.toFixed(1);
+    if (h === 0) eq += '(x)²';
+    else if (h > 0) eq += `(x − ${h.toFixed(1)})²`;
+    else eq += `(x + ${Math.abs(h).toFixed(1)})²`;
+    if (k > 0) eq += ` + ${k.toFixed(1)}`;
+    else if (k < 0) eq += ` − ${Math.abs(k).toFixed(1)}`;
+
+    eqDisplay.textContent = eq;
+    draw();
+  }
+
+  aSlider.oninput = updateEq;
+  hSlider.oninput = updateEq;
+  kSlider.oninput = updateEq;
+  updateEq();
+})();
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-in, .proof-step').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
